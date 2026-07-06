@@ -15,7 +15,7 @@
 
   // ---- Configuration ---------------------------------------------------
   // TODO: replace with the real GA4 Measurement ID (format G-XXXXXXXX).
-  var MEASUREMENT_ID = 'G-CARDFAIR01';
+  var MEASUREMENT_ID = 'G-4M48TER003';
 
   // ---- Bootstrap gtag / dataLayer -------------------------------------
   // Establish dataLayer + gtag BEFORE injecting the library so that
