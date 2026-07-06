@@ -1,0 +1,142 @@
+{
+  "redirects": [
+    {
+      "source": "/2025/:month/:day/:slug/",
+      "destination": "/blog/:slug.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/2025/:month/:day/:slug",
+      "destination": "/blog/:slug.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/2026/:month/:day/:slug/",
+      "destination": "/blog/:slug.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/2026/:month/:day/:slug",
+      "destination": "/blog/:slug.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/all-posts/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/all-posts",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tag/:tag",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tag/:tag/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services_group/:slug",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services_group/:slug/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/category/:slug",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/category/:slug/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/wp-content/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/wp-admin/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/wp-login.php",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/feed/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/feed",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/author/:slug",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/author/:slug/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/page/:num",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/page/:num/",
+      "destination": "/blog/",
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}
