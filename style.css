@@ -1341,13 +1341,97 @@
 
 /* =========================================================
    UTILITY
-   ========================================================= */
-.text-center { text-align: center; }
-.mt-4 { margin-top: var(--space-4); }
-.mt-8 { margin-top: var(--space-8); }
-.mb-4 { margin-bottom: var(--space-4); }
+   /* =========================================================
+      STICKY MOBILE CTA
+      ========================================================= */
+   .sticky-cta {
+     display: none;
+     position: fixed;
+     bottom: 0;
+     left: 0;
+     right: 0;
+     z-index: 100;
+     background: var(--color-surface, #fff);
+     border-top: 1px solid var(--color-border, #e2e8f0);
+     padding: var(--space-3) var(--space-4);
+     box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+   }
+   .sticky-cta__inner {
+     max-width: 480px;
+     margin: 0 auto;
+     display: flex;
+     align-items: center;
+     gap: var(--space-3);
+   }
+   .sticky-cta__text {
+     flex: 1;
+     font-size: var(--text-sm);
+     font-weight: 500;
+     color: var(--color-text);
+   }
+   .sticky-cta__btn {
+     white-space: nowrap;
+     padding: var(--space-3) var(--space-5);
+     background: var(--color-accent, #0e8c6e);
+     color: #fff;
+     border: none;
+     border-radius: var(--radius-md, 8px);
+     font-weight: 600;
+     font-size: var(--text-sm);
+     text-decoration: none;
+     transition: background 0.2s;
+   }
+   .sticky-cta__btn:hover { opacity: 0.9; }
+   @media (max-width: 768px) {
+     .sticky-cta { display: block; }
+     body { padding-bottom: 70px; }
+     [data-theme="dark"] .sticky-cta { background: var(--color-bg, #1a1a2e); border-top-color: rgba(255,255,255,0.1); }
+   }
 
-/* Print-friendly */
-@media print {
-  .header, .footer, .cta-section, .quiz { display: none; }
-}
+   /* =========================================================
+      AD PLACEHOLDER SLOTS (Ezoic/Raptive ready)
+      ========================================================= */
+   .ad-slot {
+     width: 100%;
+     min-height: 90px;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     margin: var(--space-6) 0;
+     background: var(--color-bg-alt, #f8fafc);
+     border: 1px dashed var(--color-border, #e2e8f0);
+     border-radius: var(--radius-md, 8px);
+     font-size: var(--text-xs);
+     color: var(--color-text-muted, #64748b);
+     text-transform: uppercase;
+     letter-spacing: 0.05em;
+   }
+   [data-theme="dark"] .ad-slot { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.1); }
+   .ad-slot--leaderboard { min-height: 90px; }
+   .ad-slot--rectangle { min-height: 250px; max-width: 336px; margin-left: auto; margin-right: auto; }
+   .ad-slot--inline { min-height: 120px; max-width: 728px; margin-left: auto; margin-right: auto; }
+
+   /* =========================================================
+      INTERNAL LINK CTA BOX (blog → cards)
+      ========================================================= */
+   .cta-box {
+     background: linear-gradient(135deg, var(--color-primary, #1b4f72), var(--color-primary-dark, #154360));
+     border-radius: var(--radius-lg, 12px);
+     padding: var(--space-6);
+     margin: var(--space-6) 0;
+     color: #fff;
+   }
+   .cta-box h3 { color: #fff; margin-bottom: var(--space-2); }
+   .cta-box p { color: rgba(255,255,255,0.9); margin-bottom: var(--space-4); }
+   .cta-box .btn { background: var(--color-accent, #0e8c6e); color: #fff; }
+
+   /* UTILITY */
+   .text-center { text-align: center; }
+   .mt-4 { margin-top: var(--space-4); }
+   .mt-8 { margin-top: var(--space-8); }
+   .mb-4 { margin-bottom: var(--space-4); }
+
+   /* Print-friendly */
+   @media print {
+     .header, .footer, .cta-section, .quiz, .sticky-cta, .ad-slot { display: none; }
+   }

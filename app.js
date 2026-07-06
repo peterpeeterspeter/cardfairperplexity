@@ -252,12 +252,11 @@
 })();
 
 // ---- Subscribe Form ----
-function handleSubscribe(form) {
-  const email = form.querySelector('input[type="email"]').value;
-  if (email) {
-    form.innerHTML = '<p style="color:#fff;font-size:var(--text-base);font-weight:600;">Thank you! Check your inbox to confirm.</p>';
-  }
-}
+// The real newsletter handler now lives in ./js/email-capture.js, which
+// defines window.handleSubscribe (validation + localStorage + webhook +
+// analytics). That module is loaded after app.js, so the inline
+// `onsubmit="... handleSubscribe(this) ..."` markup resolves to the new
+// implementation automatically. Nothing to define here.
 
 // ---- Smooth Scroll for Anchor Links ----
 document.querySelectorAll('a[href^="#"]').forEach(a => {

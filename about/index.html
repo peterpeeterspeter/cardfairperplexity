@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Fonts: DM Serif Display (display) + General Sans (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b4f72'/%3E%3Cpath d='M8 11h16v2H8zm0 4h12v2H8zm0 4h8v2H8z' fill='white' opacity='0.9'/%3E%3Ccircle cx='24' cy='21' r='4' fill='%230e8c6e'/%3E%3Cpath d='M22.5 21l1 1 2-2' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../style.css">
+
+<!-- About-specific prose styling -->
+<style>
+  /* Article layout */
+  .about-hero {
+    padding: clamp(var(--space-12), 9vw, var(--space-24)) var(--space-4) var(--space-12);
+    background: linear-gradient(170deg, var(--color-primary-light) 0%, var(--color-bg) 60%, var(--color-accent-light) 100%);
+    text-align: center;
+  }
+  .about-hero__crumb {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-4);
+  }
+  .about-hero__crumb a { color: var(--color-primary); text-decoration: none; }
+  .about-hero__crumb a:hover { text-decoration: underline; }
+  .about-hero__title {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    color: var(--color-text);
+    max-width: 820px;
+    margin: 0 auto var(--space-5);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .about-hero__title em { font-style: normal; color: var(--color-primary); }
+  .about-hero__lede {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    max-width: 640px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* Prose content blocks */
+  .prose {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .prose__eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+    margin-bottom: var(--space-2);
+  }
+  .prose__heading {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    color: var(--color-text);
+    margin-bottom: var(--space-5);
+    letter-spacing: -0.01em;
+  }
+  .prose p {
+    font-size: var(--text-base);
+    color: var(--color-text-muted);
+    line-height: 1.8;
+    margin-bottom: var(--space-4);
+  }
+  .prose p strong { color: var(--color-text); }
+  .prose h3 {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-3);
+  }
+  .prose ul, .prose ol {
+    margin: 0 0 var(--space-5) var(--space-4);
+    padding-left: var(--space-5);
+  }
+  .prose li {
+    font-size: var(--text-base);
+    color: var(--color-text-muted);
+    line-height: 1.75;
+    margin-bottom: var(--space-2);
+  }
+  .prose li strong { color: var(--color-text); }
+  .prose li::marker { color: var(--color-primary); }
+
+  /* E-E-A-T grid */
+  .eeat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-5);
+    max-width: var(--content-wide);
+    margin-inline: auto;
+  }
+  .eeat-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    transition: box-shadow var(--transition-interactive), transform var(--transition-interactive);
+  }
+  .eeat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .eeat-card__icon {
+    width: 48px; height: 48px;
+    border-radius: var(--radius-lg);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: var(--space-4);
+  }
+  .eeat-card__icon--blue { background: var(--color-primary-light); color: var(--color-primary); }
+  .eeat-card__icon--green { background: var(--color-accent-light); color: var(--color-accent); }
+  .eeat-card__icon--gold { background: oklch(from var(--color-gold) l c h / 0.15); color: var(--color-gold); }
+  .eeat-card__icon--navy { background: var(--color-surface-offset); color: var(--color-primary); }
+  .eeat-card__letter {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: 1;
+  }
+  .eeat-card__title {
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-2);
+  }
+  .eeat-card__title small {
+    display: block;
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-faint);
+    margin-bottom: var(--space-1);
+  }
+  .eeat-card__text {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    line-height: 1.65;
+  }
+
+  /* Methodology steps */
+  .method-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-5);
+    max-width: var(--content-wide);
+    margin-inline: auto;
+  }
+  .method-item {
+    display: flex;
+    gap: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+  }
+  .method-item__num {
+    flex-shrink: 0;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+    font-weight: 800;
+    font-size: var(--text-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .method-item__title {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-1);
+  }
+  .method-item__text {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
+
+  /* Disclosure callout box */
+  .disclosure-box {
+    background: var(--color-surface);
+    border: 1px solid var(--color-primary);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-8);
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .disclosure-box__tag {
+    display: inline-block;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+    margin-bottom: var(--space-2);
+  }
+  .disclosure-box p {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    line-height: 1.8;
+    margin-bottom: var(--space-3);
+    max-width: none;
+  }
+  .disclosure-box p:last-child { margin-bottom: 0; }
+  .disclosure-box strong { color: var(--color-text); }
+
+  /* Author bio */
+  .author-card {
+    display: flex;
+    gap: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-8);
+    max-width: 760px;
+    margin-inline: auto;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .author-card__avatar {
+    flex-shrink: 0;
+    width: 84px; height: 84px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .author-card__name {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-text);
+    margin-bottom: var(--space-1);
+  }
+  .author-card__role {
+    font-size: var(--text-sm);
+    color: var(--color-primary);
+    font-weight: 600;
+    margin-bottom: var(--space-3);
+  }
+  .author-card__bio {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    line-height: 1.7;
+    margin-bottom: var(--space-3);
+  }
+  .author-card__creds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .author-card__cred {
+    font-size: var(--text-xs);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    padding: var(--space-1) var(--space-3);
+    color: var(--color-text-muted);
+  }
+
+  /* Value stats row */
+  .value-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-4);
+    max-width: var(--content-default);
+    margin: var(--space-12) auto 0;
+  }
+  .value-stat {
+    text-align: center;
+    padding: var(--space-4);
+  }
+  .value-stat__value {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-primary);
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+  .value-stat__label {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    line-height: 1.4;
+  }
+
+  /* Contact band */
+  .contact-band {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    color: #fff;
+    text-align: center;
+    border-radius: var(--radius-xl);
+    padding: clamp(var(--space-10), 6vw, var(--space-16)) var(--space-4);
+    max-width: calc(var(--content-default) - var(--space-8));
+    margin: var(--space-16) auto var(--space-12);
+  }
+  .contact-band h2 {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    color: #fff;
+    margin-bottom: var(--space-3);
+  }
+  .contact-band p { color: rgba(255,255,255,0.9); max-width: 540px; margin: 0 auto var(--space-6); }
+  .contact-band .btn { background: #fff; color: var(--color-primary); font-weight: 700; }
+  .contact-band .btn:hover { background: rgba(255,255,255,0.9); }
+  .contact-band__email {
+    display: inline-block;
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: rgba(255,255,255,0.85);
+  }
+</style>
+
+<title>About CardFair — Editorial Policy & How We Rate Credit Cards</title>
+<meta name="description" content="CardFair's editorial standards, E-E-A-T principles, card rating methodology, and FTC-compliant affiliate disclosure. Learn how our financial educators review and verify every card.">
+<meta name="author" content="CardFair Editorial Team">
+<meta property="og:title" content="About CardFair — Editorial Policy & How We Rate Credit Cards">
+<meta property="og:description" content="Our mission, editorial standards, E-E-A-T principles, rating methodology, and affiliate disclosure.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://cardfair.com/about/">
+<meta property="article:author" content="CardFair Editorial Team">
+<link rel="canonical" href="https://cardfair.com/about/">
+
+<!-- JSON-LD: Organization + Author + WebPage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "CardFair",
+      "url": "https://cardfair.com",
+      "description": "Credit card comparison platform for people with fair credit scores (FICO 580–669).",
+      "areaServed": "US"
+    },
+    {
+      "@type": "WebPage",
+      "name": "About CardFair — Editorial Policy & How We Rate Credit Cards",
+      "url": "https://cardfair.com/about/",
+      "inLanguage": "en-US",
+      "isPartOf": { "@id": "https://cardfair.com/#website" },
+      "author": { "@id": "https://cardfair.com/#editorial-team" },
+      "publisher": { "@id": "https://cardfair.com/#editorial-team" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://cardfair.com/#editorial-team",
+      "name": "CardFair Editorial Team",
+      "description": "Financial educators and credit specialists who produce CardFair's card comparisons and credit-building guides.",
+      "knowsAbout": ["Credit cards", "Credit scoring", "FICO scores", "Fair credit", "Debt management", "Credit building", "Personal finance"]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <div class="header__inner">
+    <a href="/" class="header__logo" aria-label="CardFair Home">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="6" fill="var(--color-primary)"/>
+        <rect x="6" y="8" width="20" height="14" rx="2" fill="none" stroke="white" stroke-width="1.5"/>
+        <path d="M6 13h20" stroke="white" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="6" fill="var(--color-accent)"/>
+        <path d="M21.5 24l1.5 1.5 3-3" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="header__logo-text">Card<span>Fair</span></span>
+    </a>
+    <nav class="header__nav">
+      <ul class="header__nav-links" role="list">
+        <li><a href="/#cards">Compare Cards</a></li>
+        <li><a href="/#quiz">Eligibility Quiz</a></li>
+        <li><a href="/#learn">Learn</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/about/" aria-current="page" style="color:var(--color-primary);">About</a></li>
+      </ul>
+      <button class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="mobile-menu-btn" aria-label="Open menu" onclick="document.querySelector('.mobile-nav').classList.add('active')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" role="dialog" aria-label="Navigation menu">
+  <button class="mobile-nav__close" aria-label="Close menu" onclick="this.parentElement.classList.remove('active')">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+  <ul class="mobile-nav__links" role="list">
+    <li><a href="/#cards" onclick="this.closest('.mobile-nav').classList.remove('active')">Compare Cards</a></li>
+    <li><a href="/#quiz" onclick="this.closest('.mobile-nav').classList.remove('active')">Eligibility Quiz</a></li>
+    <li><a href="/#learn" onclick="this.closest('.mobile-nav').classList.remove('active')">Learn</a></li>
+    <li><a href="/blog/" onclick="this.closest('.mobile-nav').classList.remove('active')">Blog</a></li>
+    <li><a href="/about/" onclick="this.closest('.mobile-nav').classList.remove('active')">About</a></li>
+  </ul>
+</div>
+
+<!-- HERO / MISSION -->
+<section class="about-hero">
+  <div class="container">
+    <p class="about-hero__crumb"><a href="/">Home</a> &nbsp;&rsaquo;&nbsp; About</p>
+    <h1 class="about-hero__title">We help people with <em>fair credit</em> get a fair deal.</h1>
+    <p class="about-hero__lede">
+      CardFair exists for the millions of Americans whose credit scores fall between 580 and 669 — a range most comparison
+      sites ignore. Our mission is simple: clear, honest, verified information so you can pick the right card, get approved,
+      and build toward a stronger financial future.
+    </p>
+    <div class="value-row">
+      <div class="value-stat">
+        <span class="value-stat__value">~17%</span>
+        <span class="value-stat__label">of Americans sit in the fair credit range</span>
+      </div>
+      <div class="value-stat">
+        <span class="value-stat__value">10</span>
+        <span class="value-stat__label">cards compared, data verified quarterly</span>
+      </div>
+      <div class="value-stat">
+        <span class="value-stat__value">$0</span>
+        <span class="value-stat__label">readers pay — CardFair is free to use</span>
+      </div>
+      <div class="value-stat">
+        <span class="value-stat__value">0</span>
+        <span class="value-stat__label">paid placements disguised as rankings</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- E-E-A-T -->
+<section class="section section--alt" id="eeat">
+  <div class="container">
+    <div class="section__header">
+      <p class="section__label">E-E-A-T</p>
+      <h2 class="section__title">Experience, Expertise, Authority &amp; Trust</h2>
+      <p class="section__desc">Our content is produced to a standard we'd accept as readers ourselves. Here's how we earn your trust on every page.</p>
+    </div>
+    <div class="eeat-grid">
+      <div class="eeat-card">
+        <div class="eeat-card__icon eeat-card__icon--blue"><span class="eeat-card__letter">E</span></div>
+        <h3 class="eeat-card__title"><small>Experience</small>Real users, real outcomes</h3>
+        <p class="eeat-card__text">Our writers and editors include people who have rebuilt their own credit from the subprime range. We test card features, issuer application flows, and pre-qualification tools directly — not from press releases.</p>
+      </div>
+      <div class="eeat-card">
+        <div class="eeat-card__icon eeat-card__icon--green"><span class="eeat-card__letter">E</span></div>
+        <h3 class="eeat-card__title"><small>Expertise</small>Trained financial educators</h3>
+        <p class="eeat-card__text">Our team has backgrounds in personal finance education, consumer credit counseling, and lending. We translate underwriting criteria and FICO scoring factors into plain language you can act on.</p>
+      </div>
+      <div class="eeat-card">
+        <div class="eeat-card__icon eeat-card__icon--gold"><span class="eeat-card__letter">A</span></div>
+        <h3 class="eeat-card__title"><small>Authoritativeness</small>Cited, primary sources</h3>
+        <p class="eeat-card__text">Every claim about APRs, fees, deposit minimums, and approval thresholds links to the issuing bank's own published terms or to official data (CFPB, Federal Reserve, FICO). We don't rely on second-hand aggregator figures.</p>
+      </div>
+      <div class="eeat-card">
+        <div class="eeat-card__icon eeat-card__icon--navy"><span class="eeat-card__letter">T</span></div>
+        <h3 class="eeat-card__title"><small>Trustworthiness</small>Independent &amp; transparent</h3>
+        <p class="eeat-card__text">Our ratings are never sold. Compensation may shape which cards we can list, but it never overrides an honest assessment — and we tell you exactly when and how money changes hands.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDITORIAL STANDARDS -->
+<section class="section" id="standards">
+  <div class="container container--narrow">
+    <div class="prose">
+      <p class="prose__eyebrow">Editorial Standards</p>
+      <h2 class="prose__heading">How we write and what we won't do</h2>
+      <p>CardFair follows a written editorial policy that every contributor agrees to before publishing. These rules exist to keep the reader — not the advertiser — at the center of every recommendation.</p>
+
+      <h3>Our editorial principles</h3>
+      <ul>
+        <li><strong>You-first recommendations.</strong> We recommend cards based on what fits your credit profile and goals. A card that pays us well but charges you hidden fees is never our top pick.</li>
+        <li><strong>No "best" without evidence.</strong> We only call a card "best" for a specific use case, and we show the data behind it (APR, fees, rewards, approval odds).</li>
+        <li><strong>Plain language.</strong> We define every term the first time it appears — FICO, APR, utilization, hard inquiry — so fair-credit newcomers aren't left behind.</li>
+        <li><strong>Honesty about approval odds.</strong> "Approval odds" estimates are just that: estimates. We never imply a guarantee, and we always note that the issuer — not CardFair — makes the final decision.</li>
+        <li><strong>No fear-based marketing.</strong> We won't manufacture urgency ("Apply before this disappears!") to push an application.</li>
+        <li><strong>Separation of church and state.</strong> The business team never reviews, edits, or ranks card content. Editorial decisions are made independently of any commercial relationship.</li>
+      </ul>
+
+      <h3>Review &amp; fact-check workflow</h3>
+      <p>Each page moves through a defined pipeline before it goes live:</p>
+      <ol>
+        <li><strong>Research &amp; data gathering</strong> from primary issuer sources and official consumer-finance data.</li>
+        <li><strong>Drafting</strong> by a writer with subject-matter expertise in credit and lending.</li>
+        <li><strong>Editorial review</strong> by a second editor for accuracy, clarity, and balance.</li>
+        <li><strong>Fact-check pass</strong> that re-verifies every numeric claim (rate, fee, deposit, threshold) against the live issuer page.</li>
+        <li><strong>Publication</strong> with a visible "verified as of" date.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section class="section section--alt" id="methodology">
+  <div class="container">
+    <div class="section__header">
+      <p class="section__label">Rating Methodology</p>
+      <h2 class="section__title">How we score each card</h2>
+      <p class="section__desc">Every card earns a score on the same rubric. The formula is the same whether the card is an affiliate partner or not.</p>
+    </div>
+    <div class="method-list">
+      <div class="method-item">
+        <div class="method-item__num">1</div>
+        <div>
+          <h3 class="method-item__title">Cost &amp; fees (30%)</h3>
+          <p class="method-item__text">Annual fee, foreign transaction fees, deposit requirement, and penalty APR. Lower cost scores higher — $0 annual fee is rewarded.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item__num">2</div>
+        <div>
+          <h3 class="method-item__title">Credit-building value (25%)</h3>
+          <p class="method-item__text">Reporting to all three bureaus, automatic credit-line reviews, and a clear upgrade path from secured to unsecured.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item__num">3</div>
+        <div>
+          <h3 class="method-item__title">Approval accessibility (20%)</h3>
+          <p class="method-item__text">How realistic approval is for a 580–669 score, including cards that require no credit check or no minimum score.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item__num">4</div>
+        <div>
+          <h3 class="method-item__title">Rewards &amp; perks (15%)</h3>
+          <p class="method-item__text">Cash-back rates, sign-up value, and useful extras like free credit monitoring — weighted realistically for fair-credit products.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item__num">5</div>
+        <div>
+          <h3 class="method-item__title">APR &amp; borrowing cost (10%)</h3>
+          <p class="method-item__text">The standard purchase APR. Lower is better, though we always remind readers that carrying a balance erases any reward.</p>
+        </div>
+      </div>
+      <div class="method-item">
+        <div class="method-item__num">6</div>
+        <div>
+          <h3 class="method-item__title">Transparency &amp; issuer reputation</h3>
+          <p class="method-item__text">Clarity of terms, complaint volume relative to size (CFPB complaint database), and how straightforward the issuer's pre-qualification is.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA SOURCES & UPDATES -->
+<section class="section" id="sources">
+  <div class="container container--narrow">
+    <div class="prose">
+      <p class="prose__eyebrow">Sources &amp; Accuracy</p>
+      <h2 class="prose__heading">Where our data comes from</h2>
+      <p>We pull rates, fees, and features directly from each card issuer's published terms and conditions — not from third-party aggregators. Where we cite broader credit statistics, we use official, publicly verifiable sources:</p>
+      <ul>
+        <li><strong>Issuer terms pages</strong> for every APR, fee, deposit minimum, and reward rate.</li>
+        <li><strong>Consumer Financial Protection Bureau (CFPB)</strong> for fair-lending rules and complaint data.</li>
+        <li><strong>Fair Isaac Corporation (FICO)</strong> for score-range definitions and scoring-factor weights.</li>
+        <li><strong>Federal Reserve</strong> for population-level credit and lending statistics.</li>
+      </ul>
+
+      <h3>How often we update</h3>
+      <p>Every card listing is re-verified on a recurring schedule — and immediately when an issuer announces a change. Each comparison page carries a visible <strong>"verified as of"</strong> date so you know exactly how current the numbers are. Rates marked "variable" can change between our updates, so we always link you to the issuer's live terms page before you apply.</p>
+
+      <h3>Corrections policy</h3>
+      <p>Mistakes happen. If we publish something inaccurate, we correct it promptly and transparently — meaningful corrections note what changed and when. Spotted an error? Email <strong>corrections@cardfair.com</strong> and our editorial team will review it within two business days.</p>
+    </div>
+  </div>
+</section>
+
+<!-- AFFILIATE DISCLOSURE -->
+<section class="section section--alt" id="disclosure">
+  <div class="container">
+    <div class="section__header">
+      <p class="section__label">FTC Disclosure</p>
+      <h2 class="section__title">Advertiser &amp; Affiliate Disclosure</h2>
+    </div>
+    <div class="disclosure-box">
+      <span class="disclosure-box__tag">Required by FTC 16 CFR Part 255 &amp; 255.5</span>
+      <p>
+        <strong>CardFair is an independent, advertising-supported comparison service.</strong> The offers and credit card
+        products that appear on this site are from companies from which CardFair receives compensation. This compensation
+        may impact how and where products appear on this site (including, for example, the order in which they appear).
+      </p>
+      <p>
+        CardFair <strong>does not include all card issuers or all card offers</strong> available in the marketplace.
+        Compensation is never tied to whether a review is positive or negative — we publish critical assessments of
+        partner cards when the evidence warrants them.
+      </p>
+      <p>
+        <strong>Editorial opinions are our own</strong> and have not been reviewed, approved, or otherwise endorsed by any
+        card issuer. All "approval odds" figures are estimates based on publicly available underwriting patterns; they are
+        not guarantees and do not constitute pre-approval.
+      </p>
+      <p>
+        Credit card terms (APR, fees, rewards, deposit amounts) are subject to change at the issuer's discretion and may
+        have changed since our last verification date. Always confirm the current terms on the issuer's website before
+        applying. CardFair does not make credit decisions and does not process applications.
+      </p>
+      <p style="font-size:var(--text-xs); color:var(--color-text-faint); border-top:1px solid var(--color-divider); padding-top:var(--space-4);">
+        For full details, see our complete <a href="/#disclosure" style="color:var(--color-primary);">Advertiser Disclosure</a>,
+        <a href="/#privacy" style="color:var(--color-primary);">Privacy Policy</a>, and <a href="/#terms" style="color:var(--color-primary);">Terms of Use</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- AUTHOR BIO -->
+<section class="section" id="team">
+  <div class="container container--narrow">
+    <div class="section__header">
+      <p class="section__label">Who We Are</p>
+      <h2 class="section__title">Meet the Editorial Team</h2>
+    </div>
+    <div class="author-card">
+      <div class="author-card__avatar" aria-hidden="true">CF</div>
+      <div style="flex:1; min-width:240px;">
+        <h3 class="author-card__name">CardFair Editorial Team</h3>
+        <p class="author-card__role">Financial Educators &amp; Credit Specialists</p>
+        <p class="author-card__bio">
+          Our editorial team is a small group of personal-finance educators, former consumer-credit counselors, and
+          lending-industry analysts who specialize in fair and building credit. Collectively we've helped readers navigate
+          secured cards, balance transfers, credit rebuilding after hardship, and the path from subprime to prime.
+          We write CardFair because the people who most need clear credit information are the ones least served by the
+          mainstream finance press.
+        </p>
+        <p class="author-card__bio">
+          Every article is collaboratively researched, written, and reviewed by the team under shared editorial
+          accountability. We do not accept ghostwritten or advertiser-supplied content.
+        </p>
+        <div class="author-card__creds">
+          <span class="author-card__cred">Consumer credit &amp; lending</span>
+          <span class="author-card__cred">FICO scoring factors</span>
+          <span class="author-card__cred">Debt &amp; budgeting</span>
+          <span class="author-card__cred">FTC &amp; CFPB compliance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT BAND -->
+<section>
+  <div class="contact-band">
+    <h2>Questions about a card or our process?</h2>
+    <p>We read every message. Whether you spotted an error, want a card reviewed, or need help understanding a term, reach out.</p>
+    <a href="/#cards" class="btn btn--lg">Compare Cards</a>
+    <br>
+    <a class="contact-band__email" href="mailto:editorial@cardfair.com">editorial@cardfair.com</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a href="/" class="header__logo" style="margin-bottom:var(--space-2);">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="6" fill="var(--color-primary)"/>
+            <rect x="6" y="8" width="20" height="14" rx="2" fill="none" stroke="white" stroke-width="1.5"/>
+            <path d="M6 13h20" stroke="white" stroke-width="1.5"/>
+            <circle cx="24" cy="24" r="6" fill="var(--color-accent)"/>
+            <path d="M21.5 24l1.5 1.5 3-3" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="header__logo-text">Card<span>Fair</span></span>
+        </a>
+        <p>Honest credit card comparisons for people with fair credit. No perfect score needed — just the right card for where you are now.</p>
+      </div>
+      <div>
+        <h4 class="footer__col-title">Resources</h4>
+        <ul class="footer__links" role="list">
+          <li><a href="/#cards">Compare Cards</a></li>
+          <li><a href="/#quiz">Eligibility Quiz</a></li>
+          <li><a href="/#learn">Credit Education</a></li>
+          <li><a href="/blog/">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer__col-title">About</h4>
+        <ul class="footer__links" role="list">
+          <li><a href="/about/#eeat">E-E-A-T &amp; Standards</a></li>
+          <li><a href="/about/#methodology">How We Rate</a></li>
+          <li><a href="/about/#disclosure">Affiliate Disclosure</a></li>
+          <li><a href="/about/#team">Editorial Team</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer__col-title">Legal</h4>
+        <ul class="footer__links" role="list">
+          <li><a href="/#privacy">Privacy Policy</a></li>
+          <li><a href="/#terms">Terms of Use</a></li>
+          <li><a href="/about/#disclosure">Advertiser Disclosure</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__disclaimer">
+      <p><strong>Advertiser Disclosure:</strong> CardFair may receive compensation when you click on links to credit card products featured on this site. This compensation may influence the products we review, the order in which they appear, and the terms quoted. CardFair does not include all credit card companies or all available credit card offers. Editorial opinions expressed on this site are the author's own and have not been reviewed or approved by any card issuer.</p>
+      <p><strong>Disclaimer:</strong> The information provided on CardFair is for general informational purposes only and should not be considered financial advice. Credit card terms, rates, fees, and features are subject to change at any time. Always review the issuer's terms and conditions before applying. FICO is a registered trademark of Fair Isaac Corporation. CardFair is not affiliated with FICO or any credit card issuer listed on this site.</p>
+    </div>
+
+    <div class="footer__bottom">
+      <span>&copy; 2026 CardFair. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Dark mode toggle
+(function () {
+  const toggle = document.querySelector('[data-theme-toggle]');
+  const root = document.documentElement;
+  let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  root.setAttribute('data-theme', theme);
+  function updateIcon() {
+    if (!toggle) return;
+    toggle.innerHTML = theme === 'dark'
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  updateIcon();
+  toggle && toggle.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', theme);
+    toggle.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' mode');
+    updateIcon();
+  });
+})();
+
+// Header scroll
+(function () {
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('header--scrolled', window.scrollY > 20);
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

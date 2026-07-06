@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- robots: this is a redirect endpoint, keep it out of search results -->
+<meta name="robots" content="noindex, nofollow">
+<title>Redirecting… — CardFair</title>
+
+<!-- Fonts (kept lightweight; only used for the fallback UI) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b4f72'/%3E%3Cpath d='M8 11h16v2H8zm0 4h12v2H8zm0 4h8v2H8z' fill='white' opacity='0.9'/%3E%3Ccircle cx='24' cy='21' r='4' fill='%230e8c6e'/%3E%3Cpath d='M22.5 21l1 1 2-2' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="../base.css">
+
+<!--
+  CardFair /go/ — Affiliate redirect handler
+  -------------------------------------------------------------
+  Reads ?c=<card-slug>, looks up the card in ../data/cards.json,
+  fires an analytics "affiliate_click" event, then redirects to
+  the issuer's apply_url (apply_url field in cards.json).
+
+  The cards.json data uses these fields:
+    - data_name  -> the card slug matched against the ?c= param
+    - apply_url  -> the destination URL
+    - name/issuer -> used in the fallback UI + event payload
+-->
+
+<style>
+  :root, [data-theme="light"] {
+    --color-bg:#f8f9fb; --color-surface:#ffffff; --color-surface-2:#f1f4f8;
+    --color-text:#1a2332; --color-text-muted:#5a6577; --color-text-faint:#94a0b4;
+    --color-primary:#1b4f72; --color-accent:#0e8c6e; --color-border:#c8d0dc;
+    --color-divider:#d5dbe5; --color-error:#b83030;
+    --font-display:'DM Serif Display',Georgia,serif;
+    --font-body:'General Sans','Helvetica Neue',sans-serif;
+    --shadow-md:0 4px 12px rgba(26,35,50,0.08);
+  }
+  [data-theme="dark"] {
+    --color-bg:#0f1520; --color-surface:#171e2c; --color-surface-2:#1e2738;
+    --color-text:#d4dae6; --color-text-muted:#8a96aa; --color-text-faint:#5a667a;
+    --color-primary:#5b9fd4; --color-accent:#3dc9a0; --color-border:#344155;
+    --color-divider:#2a3548; --color-error:#e05555;
+    --shadow-md:0 4px 12px rgba(0,0,0,0.4);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --color-bg:#0f1520; --color-surface:#171e2c; --color-surface-2:#1e2738;
+      --color-text:#d4dae6; --color-text-muted:#8a96aa; --color-text-faint:#5a667a;
+      --color-primary:#5b9fd4; --color-accent:#3dc9a0; --color-border:#344155;
+      --color-divider:#2a3548; --color-error:#e05555;
+      --shadow-md:0 4px 12px rgba(0,0,0,0.4);
+    }
+  }
+  body {
+    min-height:100dvh;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(170deg,var(--color-surface-2) 0%,var(--color-bg) 100%);
+    padding:var(--space-6);
+    font-family:var(--font-body);
+    color:var(--color-text);
+  }
+  .panel {
+    background:var(--color-surface);
+    border:1px solid var(--color-border);
+    border-radius:1rem;
+    box-shadow:var(--shadow-md);
+    max-width:460px; width:100%;
+    padding:var(--space-10) var(--space-8);
+    text-align:center;
+  }
+  .panel__logo {
+    display:inline-flex; align-items:center; gap:var(--space-2);
+    text-decoration:none; color:var(--color-text);
+    margin-bottom:var(--space-6);
+  }
+  .panel__logo-text { font-family:var(--font-display); font-size:1.25rem; }
+  .panel__logo-text span { color:var(--color-primary); }
+  .panel__title {
+    font-family:var(--font-display);
+    font-size:1.6rem;
+    line-height:1.2;
+    margin-bottom:var(--space-3);
+    text-wrap:balance;
+  }
+  .panel__text {
+    font-size:0.95rem;
+    color:var(--color-text-muted);
+    line-height:1.65;
+    margin-bottom:var(--space-6);
+  }
+  .panel__card-name { font-weight:700; color:var(--color-text); }
+
+  /* spinner */
+  .spinner {
+    width:34px; height:34px;
+    border:3px solid var(--color-divider);
+    border-top-color:var(--color-primary);
+    border-radius:50%;
+    margin:0 auto var(--space-5);
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration:2s; }
+  }
+
+  /* progress hint */
+  .panel__hint {
+    font-size:0.8rem;
+    color:var(--color-text-faint);
+    margin-top:var(--space-5);
+  }
+
+  /* buttons */
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2);
+    padding:var(--space-3) var(--space-6);
+    border-radius:0.75rem;
+    font-size:0.9rem; font-weight:600;
+    text-decoration:none; cursor:pointer; border:none;
+    transition:background 180ms ease, box-shadow 180ms ease;
+  }
+  .btn--primary { background:var(--color-primary); color:#fff; }
+  .btn--primary:hover { box-shadow:var(--shadow-md); filter:brightness(1.05); }
+  .btn--ghost { background:transparent; color:var(--color-text-muted); border:1px solid var(--color-border); }
+  .btn--ghost:hover { color:var(--color-text); border-color:var(--color-primary); }
+  .btn-row { display:flex; gap:var(--space-3); justify-content:center; flex-wrap:wrap; }
+
+  /* error state */
+  .panel--error .spinner { display:none; }
+  .panel__error-icon {
+    width:48px; height:48px; margin:0 auto var(--space-4);
+    border-radius:50%;
+    background:oklch(from var(--color-error) l c h / 0.12);
+    color:var(--color-error);
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .panel__list { text-align:left; margin:var(--space-6) 0; }
+  .panel__list-title {
+    font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--color-text-faint); margin-bottom:var(--space-3);
+    text-align:center;
+  }
+  .panel__list a {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:var(--space-3) var(--space-4);
+    border:1px solid var(--color-border);
+    border-radius:0.5rem;
+    text-decoration:none; color:var(--color-text);
+    font-size:0.875rem;
+    margin-bottom:var(--space-2);
+  }
+  .panel__list a:hover { border-color:var(--color-primary); color:var(--color-primary); }
+  .panel__list a span { color:var(--color-text-faint); font-size:0.75rem; }
+</style>
+</head>
+<body>
+
+<main class="panel" id="panel">
+
+  <a href="/" class="panel__logo" aria-label="CardFair home">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect width="32" height="32" rx="6" fill="var(--color-primary)"/>
+      <rect x="6" y="8" width="20" height="14" rx="2" fill="none" stroke="white" stroke-width="1.5"/>
+      <path d="M6 13h20" stroke="white" stroke-width="1.5"/>
+      <circle cx="24" cy="24" r="6" fill="var(--color-accent)"/>
+      <path d="M21.5 24l1.5 1.5 3-3" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="panel__logo-text">Card<span>Fair</span></span>
+  </a>
+
+  <!-- Default/loading state (shown until JS resolves) -->
+  <div id="state-loading">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1 class="panel__title">Taking you to apply&hellip;</h1>
+    <p class="panel__text">Looking up this card's secure application page.</p>
+    <p class="panel__hint">If you're not redirected shortly, <a href="/" style="color:var(--color-primary);">return to CardFair</a>.</p>
+  </div>
+
+  <!-- Error state (populated by JS) -->
+  <div id="state-error" hidden>
+    <div class="panel__error-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    </div>
+    <h1 class="panel__title" id="errorTitle">We couldn't find that card</h1>
+    <p class="panel__text" id="errorText">The card link may be out of date or incorrect. Please pick a card below or head back to the homepage.</p>
+    <div class="panel__list" id="errorList" hidden>
+      <p class="panel__list-title">Browse cards</p>
+    </div>
+    <div class="btn-row">
+      <a href="/" class="btn btn--primary">Back to Home</a>
+      <a href="/#cards" class="btn btn--ghost">Compare Cards</a>
+    </div>
+  </div>
+
+</main>
+
+<noscript>
+  <div style="text-align:center;">
+    <p style="margin-bottom:1rem;">CardFair needs JavaScript to look up your card application link.</p>
+    <a href="/" style="color:#1b4f72;">Go to the CardFair homepage</a>
+  </div>
+</noscript>
+
+<script>
+/* =========================================================
+   CardFair /go/ — affiliate redirect handler
+   ========================================================= */
+(function () {
+  "use strict";
+
+  // ----- Config -----------------------------------------------------------
+  var CARDS_JSON = "../data/cards.json";   // relative to /go/index.html
+  var FALLBACK_DELAY_MS = 3500;            // safety-net redirect time cap
+  var MIN_HOP_DELAY_MS   = 150;            // give analytics a moment before redirect
+
+  // Optional self-hosted click-log endpoint.
+  // Leave empty to skip the beacon; set e.g. "/api/track" to enable server-side logging.
+  var CLICK_LOG_ENDPOINT = "";
+
+  // ----- Helpers ----------------------------------------------------------
+  function getParam(name) {
+    try {
+      return new URL(window.location.href).searchParams.get(name);
+    } catch (e) {
+      // Fallback parser
+      var m = new RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);
+      return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : null;
+    }
+  }
+
+  function isSafeHttpUrl(url) {
+    if (!url || typeof url !== "string") return false;
+    try {
+      var u = new URL(url);
+      return u.protocol === "http:" || u.protocol === "https:";
+    } catch (e) {
+      return /^https?:\/\//i.test(url);
+    }
+  }
+
+  function showError(title, text, showList) {
+    document.getElementById("state-loading").hidden = true;
+    var err = document.getElementById("state-error");
+    err.hidden = false;
+    document.getElementById("panel").classList.add("panel--error");
+    if (title) document.getElementById("errorTitle").textContent = title;
+    if (text)  document.getElementById("errorText").textContent  = text;
+    if (showList) document.getElementById("errorList").hidden = false;
+  }
+
+  // Fire an affiliate_click event through every available channel.
+  // All wrapped defensively — analytics must never block the redirect.
+  function trackClick(payload) {
+    var event = "affiliate_click";
+
+    // 1. Google Analytics 4 (gtag)
+    try {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", event, payload);
+      }
+    } catch (e) {}
+
+    // 2. Google Tag Manager (dataLayer)
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: event, affiliate_click: payload });
+    } catch (e) {}
+
+    // 3. Plausible / Fathom-style custom event (if present)
+    try {
+      if (typeof window.plausible === "function") {
+        window.plausible(event, { props: payload });
+      }
+      if (window.fathom && typeof window.fathom.trackEvent === "function") {
+        window.fathom.trackEvent(event, payload);
+      }
+    } catch (e) {}
+
+    // 4. Generic CustomEvent for any on-page listener
+    try {
+      window.dispatchEvent(new CustomEvent("cardfair:affiliate_click", { detail: payload }));
+    } catch (e) {}
+
+    // 5. Server-side beacon (only if an endpoint is configured)
+    try {
+      if (CLICK_LOG_ENDPOINT && typeof navigator.sendBeacon === "function") {
+        navigator.sendBeacon(
+          CLICK_LOG_ENDPOINT,
+          new Blob([JSON.stringify({ event: event, payload: payload })], { type: "application/json" })
+        );
+      }
+    } catch (e) {}
+  }
+
+  function redirectTo(url, replace) {
+    if (replace === undefined) replace = true;
+    if (replace && typeof window.location.replace === "function") {
+      window.location.replace(url);
+    } else {
+      window.location.href = url;
+    }
+  }
+
+  function buildCardList(cards) {
+    var container = document.getElementById("errorList");
+    cards.slice(0, 8).forEach(function (card) {
+      var a = document.createElement("a");
+      a.href = "?c=" + encodeURIComponent(card.data_name || card.slug || card.id);
+      var left = document.createElement("span");
+      left.textContent = "";
+      a.innerHTML =
+        "<strong>" + escapeHtml(card.issuer ? card.issuer + " " : "") + escapeHtml(card.name || card.data_name || "Card") + "</strong>" +
+        "<span>Apply &rarr;</span>";
+      container.appendChild(a);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  // ----- Resolve the card -------------------------------------------------
+  function resolveCard(cards, query) {
+    if (!query) return null;
+    var q = String(query).trim().toLowerCase();
+
+    // 1. Exact slug match (data_name)
+    for (var i = 0; i < cards.length; i++) {
+      var dn = String(cards[i].data_name || "").trim().toLowerCase();
+      if (dn && dn === q) return cards[i];
+    }
+
+    // 2. Accept the JSON field aliases: slug, id, name
+    for (var j = 0; j < cards.length; j++) {
+      var aliases = [cards[j].slug, cards[j].id, cards[j].name];
+      for (var k = 0; k < aliases.length; k++) {
+        if (aliases[k] !== undefined && aliases[k] !== null &&
+            String(aliases[k]).trim().toLowerCase() === q) {
+          return cards[j];
+        }
+      }
+    }
+
+    // 3. Loose contains match on slug/name (handles minor URL drift)
+    for (var l = 0; l < cards.length; l++) {
+      var cand = String(cards[l].data_name || "") + " " + String(cards[l].name || "");
+      if (cand.trim().toLowerCase().indexOf(q) !== -1) return cards[l];
+    }
+    return null;
+  }
+
+  // ----- Main -------------------------------------------------------------
+  function init() {
+    // Accept ?c= primarily; tolerate ?card= / ?slug= / ?id= as aliases.
+    var query = getParam("c") || getParam("card") || getParam("slug") || getParam("id");
+
+    if (!query) {
+      showError(
+        "No card selected",
+        "This link is missing a card identifier. Choose a card from the list or head to the homepage.",
+        false
+      );
+      return;
+    }
+
+    fetch(CARDS_JSON, { cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var cards = (data && data.cards) ? data.cards : data;
+        if (!Array.isArray(cards) || !cards.length) {
+          throw new Error("Empty card list");
+        }
+        var card = resolveCard(cards, query);
+
+        if (!card) {
+          showError(
+            "We couldn't find that card",
+            "We don't recognize the card \"" + escapeHtml(query) + "\". Here are some you can apply for:",
+            true
+          );
+          buildCardList(cards);
+          return;
+        }
+
+        var dest = card.apply_url || card.applyUrl || card.url;
+        if (!isSafeHttpUrl(dest)) {
+          showError(
+            "Application link unavailable",
+            "We couldn't load a safe application URL for " + escapeHtml(card.name || card.data_name) + ". Please try again or contact us.",
+            false
+          );
+          return;
+        }
+
+        // Track, then redirect.
+        var payload = {
+          card_slug:   card.data_name || card.slug || "",
+          card_id:     card.id !== undefined ? String(card.id) : "",
+          card_name:   card.name || "",
+          issuer:      card.issuer || "",
+          destination: dest,
+          source:      "cardfair_compare",
+          page_referrer: document.referrer
+        };
+        trackClick(payload);
+
+        // Update the title for context, then hop.
+        document.title = "Apply for " + (card.name || "this card") + " — CardFair";
+        var titleEl = document.querySelector("#state-loading .panel__title");
+        if (titleEl) {
+          titleEl.innerHTML = "Taking you to " + escapeHtml(card.issuer ? card.issuer : "") +
+                              " <span class=\"panel__card-name\">" + escapeHtml(card.name || "") + "</span>&hellip;";
+        }
+
+        // Small delay lets the analytics beacon fire; cap with a safety timeout.
+        setTimeout(function () { redirectTo(dest, true); }, MIN_HOP_DELAY_MS);
+        setTimeout(function () { redirectTo(dest, true); }, FALLBACK_DELAY_MS);
+      })
+      .catch(function (err) {
+        showError(
+          "Connection problem",
+          "We couldn't load our card data to look up your application link. Please check your connection and try again.",
+          false
+        );
+        // Intentionally not logging err to console in production, but keep it debuggable:
+        if (window.console && console.warn) console.warn("[CardFair/go] lookup failed:", err);
+      });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

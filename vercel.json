@@ -81,6 +81,16 @@
       "statusCode": 301
     },
     {
+      "source": "/wp-admin",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/wp-admin/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
       "source": "/wp-login.php",
       "destination": "/",
       "statusCode": 301

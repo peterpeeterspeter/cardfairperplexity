@@ -301,3 +301,17 @@
     text-align: left;
   }
 }
+
+
+/* Internal Link CTA Box */
+.cta-box {
+  background: linear-gradient(135deg, #1b4f72, #154360);
+  border-radius: 12px;
+  padding: 28px;
+  margin: 32px 0;
+  color: #fff;
+}
+.cta-box h3 { color: #fff; margin-bottom: 8px; }
+.cta-box p { color: rgba(255,255,255,0.9); margin-bottom: 16px; }
+.cta-box .btn { background: #0e8c6e; color: #fff; display: inline-block; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+.cta-box .btn:hover { opacity: 0.9; }
