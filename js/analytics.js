@@ -1,10 +1,10 @@
 /* =========================================================
-   CardFair — Analytics (Google Analytics 4)
+   CardFair - Analytics (Google Analytics 4)
    ---------------------------------------------------------
    Loads gtag.js with a placeholder measurement ID and exposes
    a small, safe event-tracking API used across the site.
 
-   MEASUREMENT_ID is a placeholder — swap in the real GA4 ID
+   MEASUREMENT_ID is a placeholder - swap in the real GA4 ID
    before going live. Even with the placeholder, the module
    never throws: events are pushed to dataLayer regardless of
    whether the network library loads or is blocked.
@@ -34,7 +34,7 @@
   } catch (e) { /* gtag push is queue-only; ignore */ }
 
   // ---- Inject the GA4 library (async, non-blocking) -------------------
-  // A bad/blocked URL simply fails to load — all local APIs still work
+  // A bad/blocked URL simply fails to load - all local APIs still work
   // because they only push into dataLayer.
   try {
     var existing = document.querySelector(
@@ -44,7 +44,7 @@
       var s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
-      s.onerror = function () { /* blocked or unreachable — fail silent */ };
+      s.onerror = function () { /* blocked or unreachable - fail silent */ };
       document.head.appendChild(s);
     }
   } catch (e) { /* ignore injection errors */ }

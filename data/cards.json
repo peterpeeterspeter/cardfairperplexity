@@ -24,7 +24,7 @@
         "No annual fee, no foreign transaction fees",
         "Automatic credit line review after 6 months",
         "Access to CreditWise free credit monitoring",
-        "No deposit required — unsecured card"
+        "No deposit required - unsecured card"
       ]
     },
     {
@@ -58,7 +58,7 @@
       "rating": 4.2,
       "apr": "28.99%",
       "annual_fee": "$39",
-      "rewards": "1%–3% cash back",
+      "rewards": "1%-3% cash back",
       "credit_level": "Fair",
       "deposit": null,
       "data_type": ["cashback", "unsecured"],
@@ -81,7 +81,7 @@
       "rating": 4.6,
       "apr": "28.24%",
       "annual_fee": "$0",
-      "rewards": "1%–2% cash back",
+      "rewards": "1%-2% cash back",
       "credit_level": null,
       "deposit": "$200 min",
       "data_type": ["cashback", "secured", "no-fee"],
@@ -129,7 +129,7 @@
       "annual_fee": "$0",
       "rewards": "None",
       "credit_level": null,
-      "deposit": "$49–$200",
+      "deposit": "$49-$200",
       "data_type": ["secured", "no-fee"],
       "featured": false,
       "apply_url": "https://www.capitalone.com/credit-cards/platinum-secured/",
@@ -148,9 +148,9 @@
       "issuer": "Petal",
       "name": "Petal 1 Visa Credit Card",
       "rating": 4.1,
-      "apr": "28.24%–33.24%",
+      "apr": "28.24%-33.24%",
       "annual_fee": "$0",
-      "rewards": "1%–10% cash back",
+      "rewards": "1%-10% cash back",
       "credit_level": "Building",
       "deposit": null,
       "data_type": ["cashback", "unsecured", "no-fee"],
@@ -160,7 +160,7 @@
       "approval_odds_label": "Good",
       "features": [
         "Cash back at select national merchants",
-        "No deposit required — unsecured card",
+        "No deposit required - unsecured card",
         "No foreign transaction fees",
         "Uses cash-flow data, not just credit score"
       ]
@@ -219,7 +219,7 @@
       "rating": 3.6,
       "apr": "17.49%",
       "annual_fee": "$39",
-      "rewards": "1%–10% cash back",
+      "rewards": "1%-10% cash back",
       "credit_level": null,
       "deposit": "$200 min",
       "data_type": ["cashback", "secured"],

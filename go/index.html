@@ -6,7 +6,7 @@
 
 <!-- robots: this is a redirect endpoint, keep it out of search results -->
 <meta name="robots" content="noindex, nofollow">
-<title>Redirecting… — CardFair</title>
+<title>Redirecting… - CardFair</title>
 
 <!-- Fonts (kept lightweight; only used for the fallback UI) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="../base.css">
 
 <!--
-  CardFair /go/ — Affiliate redirect handler
+  CardFair /go/ - Affiliate redirect handler
   -------------------------------------------------------------
   Reads ?c=<card-slug>, looks up the card in ../data/cards.json,
   fires an analytics "affiliate_click" event, then redirects to
@@ -211,7 +211,7 @@
 
 <script>
 /* =========================================================
-   CardFair /go/ — affiliate redirect handler
+   CardFair /go/ - affiliate redirect handler
    ========================================================= */
 (function () {
   "use strict";
@@ -257,7 +257,7 @@
   }
 
   // Fire an affiliate_click event through every available channel.
-  // All wrapped defensively — analytics must never block the redirect.
+  // All wrapped defensively - analytics must never block the redirect.
   function trackClick(payload) {
     var event = "affiliate_click";
 
@@ -418,7 +418,7 @@
         trackClick(payload);
 
         // Update the title for context, then hop.
-        document.title = "Apply for " + (card.name || "this card") + " — CardFair";
+        document.title = "Apply for " + (card.name || "this card") + " - CardFair";
         var titleEl = document.querySelector("#state-loading .panel__title");
         if (titleEl) {
           titleEl.innerHTML = "Taking you to " + escapeHtml(card.issuer ? card.issuer : "") +

@@ -1,5 +1,5 @@
 /* =========================================================
-   CardFair — Email Capture (Newsletter + Quiz Gate)
+   CardFair - Email Capture (Newsletter + Quiz Gate)
    ---------------------------------------------------------
    Replaces the stub `handleSubscribe` in app.js with a real
    handler that:
@@ -114,7 +114,7 @@
       returning: already ? 1 : 0
     };
 
-    // Optimistic local persistence — the UI reflects success immediately.
+    // Optimistic local persistence - the UI reflects success immediately.
     store.set(LS_EMAIL, email);
     store.set(LS_STATUS, 'subscribed');
     store.set(LS_AT, payload.ts);
@@ -171,7 +171,7 @@
       },
       onError: function () {
         if (button) button.disabled = false;
-        // Still locally stored — reassure the user.
+        // Still locally stored - reassure the user.
         showMessage(form,
           "You're on the list! If you don't get a confirmation, try again later.",
           'success'
@@ -182,7 +182,7 @@
   }
 
   function isReturningMessage(email) {
-    return '✓ Thank you' + (isSubscribed() && getEmail() === email ? ' — check your inbox to confirm.' : '! Check your inbox to confirm.');
+    return '✓ Thank you' + (isSubscribed() && getEmail() === email ? ' - check your inbox to confirm.' : '! Check your inbox to confirm.');
   }
 
   /** Swap a form's inner content for a status message. */
@@ -223,7 +223,7 @@
    * When the quiz results (#quizResultCards) are populated by app.js and
    * the visitor has not yet subscribed, overlay an email gate over the
    * recommendations. Once subscribed (or if already subscribed), reveal
-   * the results. Self-contained — no edits to app.js required.
+   * the results. Self-contained - no edits to app.js required.
    */
   var gateActive = false;
 

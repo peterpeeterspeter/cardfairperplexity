@@ -1,5 +1,5 @@
 /* =========================================================
-   CardFair — Centralized Affiliate Link Manager
+   CardFair - Centralized Affiliate Link Manager
    ---------------------------------------------------------
    Wraps outbound credit-card "apply" links so that:
 
