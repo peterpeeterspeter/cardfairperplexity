@@ -43,6 +43,12 @@ cardfair/
 
 The site is a static bundle. Connect this repo to Vercel to get automatic deployments on every push to `main`.
 
+Before deploying, validate every JSON-LD block:
+
+```bash
+python3 scripts/validate-jsonld.py
+```
+
 ## Legacy URL Redirects
 
 All old WordPress URLs 301 redirect to the new blog pages (see `vercel.json`):
