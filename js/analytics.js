@@ -1,12 +1,11 @@
 /* =========================================================
    CardFair - Analytics (Google Analytics 4)
    ---------------------------------------------------------
-   Loads gtag.js with a placeholder measurement ID and exposes
+   Loads gtag.js with the production GA4 measurement ID and exposes
    a small, safe event-tracking API used across the site.
 
-   MEASUREMENT_ID is a placeholder - swap in the real GA4 ID
-   before going live. Even with the placeholder, the module
-   never throws: events are pushed to dataLayer regardless of
+   The measurement ID belongs to the `cardfair.com` web stream. The
+   module never throws: events are pushed to dataLayer regardless of
    whether the network library loads or is blocked.
    ========================================================= */
 
@@ -14,8 +13,8 @@
   'use strict';
 
   // ---- Configuration ---------------------------------------------------
-  // TODO: replace with the real GA4 Measurement ID (format G-XXXXXXXX).
-  var MEASUREMENT_ID = 'G-4M48TER003';
+  // Production GA4 Measurement ID for the cardfair.com web stream.
+  var MEASUREMENT_ID = 'G-XF13H46205';
 
   // ---- Bootstrap gtag / dataLayer -------------------------------------
   // Establish dataLayer + gtag BEFORE injecting the library so that
